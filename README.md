@@ -34,6 +34,10 @@ The project also includes a validation lab for normal, empty, and intentionally 
 > [!IMPORTANT]
 > This is a **simulation / portfolio project**, not a production booking platform. It does not connect to a real booking provider, payment gateway, email service, authentication system, or external database. Do not enter sensitive personal information.
 
+## 📘 Website documentation
+
+For the full technical and product guide—including page architecture, user flows, data models, validation, state persistence, setup, accessibility, limitations, and future production-readiness steps—see **[SWYNEX Website Documentation](docs/WEBSITE_DOCUMENTATION.md)**.
+
 ## 🧭 Contents
 
 - [Features](#-features)
