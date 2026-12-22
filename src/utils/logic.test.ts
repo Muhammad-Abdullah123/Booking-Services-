@@ -11,6 +11,8 @@ import {
   classifyBookings,
   getTodayIsoDate,
   hasValidationErrors,
+  isValidIsoDate,
+  isValidTimeSlot,
   validateBookingForm,
 } from './validation';
 import type { BookingRecord } from '../types';
@@ -82,6 +84,12 @@ test('Search, filter, and sort functions work accurately', () => {
   const slots = getUniqueSlots(validRecords);
   assert.ok(slots.length > 0);
   assert.equal(slots[0], '09:00 AM');
+
+  const mixedFormatSlots = validRecords.slice(0, 3).map((service, index) => ({
+    ...service,
+    available_slot: ['13:00', '09:00', '12:00'][index],
+  }));
+  assert.deepEqual(getUniqueSlots(mixedFormatSlots), ['09:00', '12:00', '13:00']);
 });
 
 test('Currency formatting handles RAW, USD, EUR, and PKR accurately', () => {
@@ -92,6 +100,19 @@ test('Currency formatting handles RAW, USD, EUR, and PKR accurately', () => {
   assert.equal(formatDuration(90), '1h 30m (90 min)');
   assert.equal(formatDuration(45), '45 min');
   assert.equal(formatDuration(-10), 'Invalid');
+});
+
+test('Booking date and time helpers reject impossible values and accept leap days', () => {
+  assert.equal(isValidIsoDate('2028-02-29'), true);
+  assert.equal(isValidIsoDate('2027-02-29'), false);
+  assert.equal(isValidIsoDate('2026-02-31'), false);
+  assert.equal(isValidIsoDate('2026-13-01'), false);
+  assert.equal(isValidTimeSlot('09:30 AM'), true);
+  assert.equal(isValidTimeSlot('14:30'), true);
+  assert.equal(isValidTimeSlot('00:30'), true);
+  assert.equal(isValidTimeSlot('13:30 PM'), false);
+  assert.equal(isValidTimeSlot('25:75'), false);
+  assert.equal(isValidTimeSlot('not-a-time'), false);
 });
 
 test('Booking form validation catches missing fields, invalid email, and bad phone', () => {
@@ -120,6 +141,26 @@ test('Booking form validation catches missing fields, invalid email, and bad pho
     bookingTime: '09:00 AM',
   });
   assert.equal(hasValidationErrors(validErrors), false);
+
+  const impossibleDateErrors = validateBookingForm({
+    customerName: 'Amina Tariq',
+    customerEmail: 'amina@example.com',
+    customerPhone: '',
+    serviceId: 'SRV-001',
+    bookingDate: '2026-02-31',
+    bookingTime: '09:00 AM',
+  });
+  assert.ok(impossibleDateErrors.bookingDate);
+
+  const invalidTimeErrors = validateBookingForm({
+    customerName: 'Amina Tariq',
+    customerEmail: 'amina@example.com',
+    customerPhone: '',
+    serviceId: 'SRV-001',
+    bookingDate: getTodayIsoDate(),
+    bookingTime: '25:75',
+  });
+  assert.ok(invalidTimeErrors.bookingTime);
 });
 
 test('classifyBookings separates upcoming and previous/cancelled bookings', () => {
