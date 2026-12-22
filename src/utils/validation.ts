@@ -1,8 +1,10 @@
 import type { BookingFormErrors, BookingFormValues, BookingRecord } from '../types';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_PATTERN = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{5,18}$/;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+const PHONE_PATTERN = /^[+]?[(]?[0-9]{1,4}[)]?[-\\s./0-9]{5,18}$/;
+const DATE_PATTERN = /^\\d{4}-\\d{2}-\\d{2}$/;
+const TIME_PATTERN =
+  /^(?:(?:0?[1-9]|1[0-2]):[0-5]\\d\\s?(?:AM|PM)|(?:[01]?\\d|2[0-3]):[0-5]\\d)$/i;
 
 export function getTodayIsoDate(): string {
   const now = new Date();
@@ -12,10 +14,31 @@ export function getTodayIsoDate(): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Returns true only when a YYYY-MM-DD value represents a real calendar date. */
+export function isValidIsoDate(value: string): boolean {
+  if (!DATE_PATTERN.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** Accepts valid 12-hour (09:30 AM) and 24-hour (14:30) time labels. */
+export function isValidTimeSlot(value: string): boolean {
+  if (!TIME_PATTERN.test(value.trim())) return false;
+  const match = value.trim().match(/^(\\d{1,2}):([0-5]\\d)\\s*(AM|PM)?$/i);
+  if (!match) return false;
+  const hours = Number(match[1]);
+  return match[3] ? hours >= 1 && hours <= 12 : hours >= 0 && hours <= 23;
+}
+
 export function getUpcomingDates(count = 7): Array<{ iso: string; label: string; dayName: string }> {
   const dates: Array<{ iso: string; label: string; dayName: string }> = [];
   const start = new Date();
-  start.setDate(start.getDate() + 1); // Start tomorrow so slots are always upcoming
+  start.setDate(start.getDate() + 1);
 
   for (let i = 0; i < count; i += 1) {
     const current = new Date(start);
@@ -67,14 +90,16 @@ export function validateBookingForm(values: BookingFormValues): BookingFormError
 
   if (!date) {
     errors.bookingDate = 'Please choose an appointment date.';
-  } else if (!DATE_PATTERN.test(date)) {
-    errors.bookingDate = 'Enter a valid date in YYYY-MM-DD format.';
+  } else if (!isValidIsoDate(date)) {
+    errors.bookingDate = 'Enter a real calendar date in YYYY-MM-DD format.';
   } else if (date < getTodayIsoDate()) {
     errors.bookingDate = 'Please select today or a future date.';
   }
 
   if (!time) {
     errors.bookingTime = 'Please select an available time slot.';
+  } else if (!isValidTimeSlot(time)) {
+    errors.bookingTime = 'Enter a valid time (for example, 09:30 AM or 14:30).';
   }
 
   return errors;
@@ -116,7 +141,7 @@ export function classifyBookings(bookings: BookingRecord[]): {
 }
 
 export function formatReadableDate(isoDate: string): string {
-  if (!DATE_PATTERN.test(isoDate)) return isoDate;
+  if (!isValidIsoDate(isoDate)) return isoDate;
   const [year, month, day] = isoDate.split('-').map(Number);
   const dateObj = new Date(year, month - 1, day);
   return dateObj.toLocaleDateString('en-US', {
