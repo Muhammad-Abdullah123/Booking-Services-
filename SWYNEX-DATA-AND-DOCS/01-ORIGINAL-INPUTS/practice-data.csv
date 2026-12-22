@@ -1,0 +1,25 @@
+service_id,name,duration_min,price,available_slot
+SRV-001,Responsive Landing Page Build,90,240,09:00 AM
+SRV-002,Frontend Performance Review,60,165,10:30 AM
+SRV-003,Design System Token Setup,120,320,01:00 PM
+SRV-004,UX Navigation & Flow Audit,75,195,11:00 AM
+SRV-005,Accessibility WCAG 2.2 Check,90,250,02:30 PM
+SRV-006,API Integration Architecture,120,360,03:00 PM
+SRV-007,Cloud Deployment Checklist,60,180,09:30 AM
+SRV-008,Form Validation QA Session,45,120,10:00 AM
+SRV-009,Cross-Browser Layout Testing,60,150,04:00 PM
+SRV-010,Component Library Refactor,150,410,01:30 PM
+SRV-011,Mobile Breakpoint Refinement,75,190,11:30 AM
+SRV-012,Interactive Prototype Review,60,170,02:00 PM
+SRV-013,Wireframe Structure Workshop,90,230,09:00 AM
+SRV-014,Typography & Contrast Review,45,115,03:30 PM
+SRV-015,Static Site Security Hygiene,90,275,10:30 AM
+SRV-016,Database Schema Planning,120,340,01:00 PM
+SRV-017,CI/CD Pipeline Assessment,90,295,04:30 PM
+SRV-018,Automated Regression Plan,75,210,11:00 AM
+SRV-019,Data Quality Rules Review,60,160,09:30 AM
+SRV-020,Release Readiness Inspection,90,260,02:30 PM
+SRV-021,Technical Discovery Session,60,185,10:00 AM
+SRV-022,Architecture Decision Review,120,380,01:30 PM
+SRV-023,Documentation Standards Setup,60,145,03:00 PM
+SRV-024,Project Scope & Roadmap Brief,45,135,04:00 PM

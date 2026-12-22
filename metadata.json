@@ -1,0 +1,6 @@
+{
+  "name": "SWYNEX Service Booking Portal",
+  "description": "Responsive, accessible simulated service booking portal built for SWYNEX Technologies Task 01 with 24 validated synthetic service records, multi-currency display (USD, EUR, PKR), booking management dashboard, data validation lab, and light/dark/system theme switching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

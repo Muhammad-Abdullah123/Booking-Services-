@@ -1,0 +1,6 @@
+field_name,data_type,required,constraints,description
+service_id,string,yes,Unique non-empty ID (e.g. SRV-001),Synthetic identifier for each practice service record
+name,string,yes,Non-empty string,Display title of the synthetic practice service
+duration_min,integer,yes,Positive integer (> 0),Estimated session length expressed in whole minutes
+price,number,yes,Finite number >= 0 (no currency unit),Raw numeric synthetic value without assumed currency
+available_slot,string,yes,Time format (HH:MM AM/PM or 24h),Default appointment time slot supplied with the record
