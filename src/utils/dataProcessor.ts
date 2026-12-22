@@ -8,7 +8,7 @@ import type {
   ValidationIssue,
 } from '../types';
 
-const SLOT_PATTERN = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$/i;
+const SLOT_PATTERN = /^(0?[1-9]|1[0-2]):[0-5][0-9]\\s?(AM|PM)$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$/i;
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -25,11 +25,6 @@ function parseStrictNumber(value: unknown): number | null {
   return null;
 }
 
-/**
- * Validates and transforms raw practice records using the exact five-field
- * schema: service_id, name, duration_min, price, available_slot.
- * Invalid records are never silently repaired or fabricated.
- */
 export function processServiceDataset(
   rawRecords: RawServiceRecord[],
   scenario: DatasetScenario = 'normal'
@@ -209,6 +204,23 @@ export function processServiceDataset(
   };
 }
 
+function getSlotMinutes(slot: string): number {
+  const match = slot.trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const meridiem = match[3]?.toUpperCase();
+  if (minutes > 59) return Number.MAX_SAFE_INTEGER;
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return Number.MAX_SAFE_INTEGER;
+    if (meridiem === 'PM' && hours !== 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+  } else if (hours < 0 || hours > 23) {
+    return Number.MAX_SAFE_INTEGER;
+  }
+  return hours * 60 + minutes;
+}
+
 export function filterAndSortServices(
   services: ServiceRecord[],
   criteria: FilterCriteria
@@ -267,15 +279,5 @@ export function filterAndSortServices(
 
 export function getUniqueSlots(services: ServiceRecord[]): string[] {
   const unique = Array.from(new Set(services.map((s) => s.available_slot)));
-  const toMinutes = (slot: string): number => {
-    const match = slot.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-    if (!match) return 0;
-    let hours = Number(match[1]);
-    const mins = Number(match[2]);
-    const meridiem = match[3].toUpperCase();
-    if (meridiem === 'PM' && hours !== 12) hours += 12;
-    if (meridiem === 'AM' && hours === 12) hours = 0;
-    return hours * 60 + mins;
-  };
-  return unique.sort((a, b) => toMinutes(a) - toMinutes(b));
+  return unique.sort((a, b) => getSlotMinutes(a) - getSlotMinutes(b) || a.localeCompare(b));
 }
