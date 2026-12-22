@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { EXTRA_TIME_SLOTS } from '../data/services';
 import type { BookingRecord } from '../types';
-import { formatReadableDate, getTodayIsoDate } from '../utils/validation';
+import { formatReadableDate, getTodayIsoDate, isValidIsoDate, isValidTimeSlot } from '../utils/validation';
 
 interface CancelDialogProps {
   booking: BookingRecord | null;
@@ -118,12 +118,16 @@ export function RescheduleBookingDialog({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!newDate || newDate < getTodayIsoDate()) {
+    if (!isValidIsoDate(newDate)) {
+      setError('Please choose a valid calendar date.');
+      return;
+    }
+    if (newDate < getTodayIsoDate()) {
       setError('Please choose today or a future date.');
       return;
     }
-    if (!newTime) {
-      setError('Please choose a time slot.');
+    if (!isValidTimeSlot(newTime)) {
+      setError('Please choose a valid time slot.');
       return;
     }
     onConfirm(booking.reference, newDate, newTime);
