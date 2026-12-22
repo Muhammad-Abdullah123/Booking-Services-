@@ -148,9 +148,9 @@ No API key or external service is required for the current simulated front-end w
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start the Vite development server |
-| `npm run build` | Type-check through the configured build pipeline and create production assets |
+| `npm run build` | Create optimized production assets with Vite |
 | `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run the TypeScript compiler with `noEmit` |
+| `npm run lint` | Run the TypeScript compiler with `noEmit` (type-check only) |
 | `npm test` | Run the automated logic tests |
 
 ## 🧪 Quality checks
