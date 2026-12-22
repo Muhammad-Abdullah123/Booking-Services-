@@ -8,7 +8,7 @@ import type {
   ValidationIssue,
 } from '../types';
 
-const SLOT_PATTERN = /^(0?[1-9]|1[0-2]):[0-5][0-9]\\s?(AM|PM)$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$/i;
+const SLOT_PATTERN = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$|^([01]?[0-9]|2[0-3]):[0-5][0-9]$/i;
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -205,7 +205,7 @@ export function processServiceDataset(
 }
 
 function getSlotMinutes(slot: string): number {
-  const match = slot.trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
+  const match = slot.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
   if (!match) return Number.MAX_SAFE_INTEGER;
   let hours = Number(match[1]);
   const minutes = Number(match[2]);
